@@ -203,13 +203,13 @@ onUnmounted(() => clearTimeout(returnTimer));
 .container {
   flex: 1;
   width: 100%;
-  max-width: 1280px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 36px 32px 28px;
+  padding: clamp(28px, 4.2vw, 56px) clamp(20px, 3.5vw, 44px) 24px;
   display: grid;
   /* 左列固定最大宽、右列吃满余量：右列（天气/站点）获得更多空间，左列信息密度更稳 */
-  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-  gap: 56px;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(28px, 4vw, 52px);
   /* 视口富余时整体垂直居中，内容超高时自动退化为顶对齐（避免裁顶） */
   align-content: center;
   align-content: safe center;
@@ -218,7 +218,7 @@ onUnmounted(() => clearTimeout(returnTimer));
 .col {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 26px;
 }
 
 /* 左列卡片统一高度 */
@@ -283,9 +283,9 @@ onUnmounted(() => clearTimeout(returnTimer));
 
 .bento {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  grid-auto-rows: minmax(156px, auto);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  grid-auto-rows: minmax(164px, auto);
 }
 
 .bento > .glass {
@@ -321,8 +321,8 @@ onUnmounted(() => clearTimeout(returnTimer));
   .container {
     /* minmax(0,…) 同桌面：防 nowrap 长句的 min-content 撑爆轨道致横向溢出 */
     grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-    padding: 32px 20px 16px;
+    gap: 24px;
+    padding: 28px 18px 16px;
     align-content: start;
   }
 
@@ -345,6 +345,36 @@ onUnmounted(() => clearTimeout(returnTimer));
     grid-column: auto;
     height: auto;
     min-height: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .container {
+    gap: 22px;
+    padding: 24px 14px 12px;
+  }
+
+  .col,
+  .right-col {
+    gap: 18px;
+  }
+
+  .logo-row {
+    gap: 13px;
+  }
+
+  .logo-row :deep(.logo-badge) {
+    width: 50px;
+    height: 50px;
+  }
+
+  .bento {
+    gap: 12px;
+  }
+
+  .footer {
+    padding: 18px 12px;
+    font-size: 0.72rem;
   }
 }
 
