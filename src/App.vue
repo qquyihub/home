@@ -363,7 +363,8 @@ onUnmounted(() => clearTimeout(returnTimer));
     gap: 13px;
   }
 
-  .logo-row :deep(.logo-badge) {
+  .logo-row :deep(svg),
+  .logo-row :deep(.logo-img) {
     width: 50px;
     height: 50px;
   }
