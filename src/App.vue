@@ -50,7 +50,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
+import { ref, computed, watch, nextTick, onMounted, onUnmounted, defineAsyncComponent } from "vue";
 import { siteConfig } from "@/config";
 import { applyTilt } from "@/utils/tilt";
 import { firework, tip } from "@/utils/fx";
@@ -60,7 +60,13 @@ import Background from "@/components/Background.vue";
 import LogoBadge from "@/components/LogoBadge.vue";
 import GreetCard from "@/components/GreetCard.vue";
 import AnnouncementCard from "@/components/AnnouncementCard.vue";
-import MorePanel from "@/components/MorePanel.vue";
+// 二级面板按需加载，避免音乐、资讯等非首屏模块进入首页主包。
+const MorePanel = defineAsyncComponent({
+  loader: () => import("@/components/MorePanel.vue"),
+  loadingComponent: Loading,
+  delay: 160,
+  timeout: 15000,
+});
 import Hitokoto from "@/components/Hitokoto.vue";
 import ClockCard from "@/components/ClockCard.vue";
 import WeatherCard from "@/components/WeatherCard.vue";
@@ -157,8 +163,7 @@ onMounted(() => {
     if (fav) fav.href = siteConfig.logo;
   }
 
-  // 载入动画与壁纸加载联动：壁纸就绪（且至少展示 0.8s）才进场，
-  // 壁纸过慢时 2.8s 兜底直接进场，避免卡片在极光上进场后壁纸再突兀换底
+  // 首屏以极光背景作为即时兜底，不再等待远程壁纸；壁纸在后台加载并平滑渐入。
   let started = false;
   const start = () => {
     if (started) return;
@@ -169,8 +174,9 @@ onMounted(() => {
   const bgReady = new Promise((res) =>
     window.addEventListener("bg-ready", res, { once: true })
   );
-  const minWait = new Promise((res) => setTimeout(res, 800));
-  const timeout = new Promise((res) => setTimeout(res, 2800));
+  const minWait = new Promise((res) => setTimeout(res, 360));
+  const timeout = new Promise((res) => setTimeout(res, 1100));
+  // 壁纸快速就绪时仍保持轻微开场停顿；网络较慢时最多等待 1.1 秒。
   Promise.race([Promise.all([bgReady, minWait]), timeout]).then(start);
 
   // 自定义光标 + 鼠标涟漪
