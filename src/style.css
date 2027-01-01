@@ -7,10 +7,10 @@
 
 :root {
   --bg: #070b14;
-  --glass: rgba(12, 23, 42, 0.42);
-  --glass-strong: rgba(24, 42, 68, 0.62);
-  --border: rgba(191, 219, 254, 0.14);
-  --border-bright: rgba(191, 219, 254, 0.3);
+  --glass: rgba(12, 23, 42, 0.24);
+  --glass-strong: rgba(24, 42, 68, 0.38);
+  --border: rgba(191, 219, 254, 0.13);
+  --border-bright: rgba(191, 219, 254, 0.26);
   --text: #f1f5ff;
   --text-dim: rgba(226, 235, 250, 0.68);
   --accent1: #91a4ff;
@@ -344,7 +344,7 @@ body.custom-cursor * {
 
 
 /* ============================================================
- * UyiHub Home · Visual Refinement
+ * UyiHub Home · Transparent Glass Refinement
  * 方向：深海蓝 / 冷色玻璃 / 克制高光 / 更清晰的层级
  * 仅增强展示，不覆盖组件的数据与交互逻辑。
  * ============================================================ */
@@ -384,8 +384,8 @@ a:focus-visible,
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.105),
     inset 0 -1px 0 rgba(98, 153, 220, 0.055),
-    0 3px 10px rgba(0, 5, 18, 0.18),
-    0 18px 48px rgba(0, 5, 18, 0.3);
+    0 3px 10px rgba(0, 5, 18, 0.12),
+    0 18px 48px rgba(0, 5, 18, 0.22);
   transition:
     background 0.28s ease,
     border-color 0.28s ease,
@@ -409,8 +409,8 @@ a:focus-visible,
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 -1px 0 rgba(98, 153, 220, 0.08),
-    0 4px 14px rgba(0, 5, 18, 0.2),
-    0 22px 58px rgba(0, 5, 18, 0.37);
+    0 4px 14px rgba(0, 5, 18, 0.14),
+    0 22px 58px rgba(0, 5, 18, 0.26);
 }
 
 /* 主背景叠加暗角与顶部蓝色氛围光，提升前景卡片可读性。 */
@@ -421,8 +421,8 @@ a:focus-visible,
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% -12%, rgba(83, 133, 219, 0.17), transparent 54%),
-    linear-gradient(180deg, rgba(3, 8, 20, 0.12), rgba(3, 8, 20, 0.28));
+    radial-gradient(ellipse at 50% -12%, rgba(83, 133, 219, 0.11), transparent 54%),
+    linear-gradient(180deg, rgba(3, 8, 20, 0.06), rgba(3, 8, 20, 0.16));
 }
 
 .bg .grain {
@@ -452,7 +452,7 @@ a:focus-visible,
   min-height: 190px;
   padding: 30px 30px;
   background-image:
-    radial-gradient(120% 110% at 0% 0%, rgba(114, 151, 255, 0.12), transparent 62%),
+    radial-gradient(120% 110% at 0% 0%, rgba(114, 151, 255, 0.07), transparent 62%),
     linear-gradient(var(--glass-tint, var(--glass)), var(--glass-tint, var(--glass))),
     var(--glass-border-grad);
   background-origin: padding-box, padding-box, border-box;
@@ -508,7 +508,7 @@ a:focus-visible,
 .hito {
   gap: 14px;
   background-image:
-    radial-gradient(120% 110% at 100% 0%, rgba(93, 178, 242, 0.1), transparent 66%),
+    radial-gradient(120% 110% at 100% 0%, rgba(93, 178, 242, 0.06), transparent 66%),
     linear-gradient(var(--glass-tint, var(--glass)), var(--glass-tint, var(--glass))),
     var(--glass-border-grad);
   background-origin: padding-box, padding-box, border-box;
@@ -532,7 +532,7 @@ a:focus-visible,
 
 .announce .memo {
   border: 1px solid transparent;
-  background: rgba(5, 14, 29, 0.12);
+  background: rgba(5, 14, 29, 0.06);
   transition:
     background 0.25s ease,
     border-color 0.25s ease,
@@ -541,7 +541,7 @@ a:focus-visible,
 
 .announce .memo:hover {
   border-color: rgba(174, 207, 255, 0.12);
-  background: rgba(125, 166, 230, 0.085);
+  background: rgba(125, 166, 230, 0.06);
 }
 
 .announce .memo-meta {
@@ -581,7 +581,7 @@ a:focus-visible,
 }
 
 .site-card:hover {
-  --glass-tint: rgba(28, 48, 77, 0.72);
+  --glass-tint: rgba(28, 48, 77, 0.46);
   border-color: rgba(160, 202, 255, 0.32);
 }
 
@@ -610,7 +610,7 @@ a:focus-visible,
 /* 天气长卡：左右信息层次更明确。 */
 .weather {
   background-image:
-    radial-gradient(110% 130% at 0% 0%, rgba(78, 143, 219, 0.11), transparent 58%),
+    radial-gradient(110% 130% at 0% 0%, rgba(78, 143, 219, 0.07), transparent 58%),
     linear-gradient(var(--glass-tint, var(--glass)), var(--glass-tint, var(--glass))),
     var(--glass-border-grad);
   background-origin: padding-box, padding-box, border-box;
@@ -649,7 +649,7 @@ a:focus-visible,
 .more .back {
   border-color: rgba(177, 205, 255, 0.14);
   background:
-    linear-gradient(rgba(15, 28, 49, 0.56), rgba(15, 28, 49, 0.56)) padding-box,
+    linear-gradient(rgba(15, 28, 49, 0.36), rgba(15, 28, 49, 0.36)) padding-box,
     var(--glass-border-grad) border-box;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
@@ -657,7 +657,7 @@ a:focus-visible,
 }
 
 .more .back:hover {
-  --glass-tint: rgba(37, 61, 96, 0.68);
+  --glass-tint: rgba(37, 61, 96, 0.44);
   color: #fff;
   border-color: rgba(157, 203, 255, 0.34);
 }
