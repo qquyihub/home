@@ -3,9 +3,12 @@
     <div class="head">
       <span class="head-left">
         <Icon name="activity" :size="15" />
-        <span>站点监控</span>
+        <span>网络连通性</span>
       </span>
-      <span class="tip">每分钟自动检测</span>
+      <span
+        class="tip"
+        title="跨域站点通常只能判断请求是否完成，无法读取 HTTP 状态码。"
+      >每分钟检测</span>
     </div>
 
     <div v-if="sites.length" class="list">
@@ -15,7 +18,8 @@
         class="row"
         :href="s.url"
         target="_blank"
-        rel="noopener"
+        rel="noopener noreferrer"
+        :aria-label="'打开 ' + s.name"
       >
         <span class="dot" :class="s.state"></span>
         <span class="meta">
@@ -24,15 +28,15 @@
         </span>
         <span class="stat" :class="s.state">
           <template v-if="s.state === 'checking'">检测中</template>
-          <template v-else-if="s.state === 'up'">{{ s.ms }}ms</template>
-          <template v-else>离线</template>
+          <template v-else-if="s.state === 'up'">可连接 · {{ s.ms }}ms</template>
+          <template v-else>请求失败</template>
         </span>
       </a>
     </div>
     <p v-else class="tip-text">请在配置中添加 siteMonitors 站点</p>
 
     <p class="foot" v-if="sites.length && lastRun">
-      {{ upCount }}/{{ sites.length }} 在线 · 检测于 {{ lastRun }}
+      {{ upCount }}/{{ sites.length }} 个目标可连接 · 检测于 {{ lastRun }}
     </p>
   </div>
 </template>
@@ -42,82 +46,112 @@ import { ref, computed, onMounted, onUnmounted } from "vue";
 import { siteConfig } from "@/config";
 import Icon from "@/components/Icon.vue";
 
-// 站点监控：浏览器 no-cors 直连探测（请求真实发往站点，连通即返回不透明响应，
-// DNS/断网/超时则失败）——与访客视角的「能否打开」一致，无需任何监控服务
-const targets = siteConfig.siteMonitors || [];
-const sites = ref(
-  targets.map((t) => ({ ...t, state: "checking", ms: 0 }))
-);
+// no-cors 的跨域响应是 opaque：只能判断网络请求是否完成，不能确认 HTTP 状态码。
+// 因此展示“可连接”，不宣称目标一定返回 HTTP 2xx 或业务健康。
+const targets = Array.isArray(siteConfig.siteMonitors) ? siteConfig.siteMonitors : [];
+const sites = ref(targets.map((target) => ({ ...target, state: "checking", ms: 0 })));
 const lastRun = ref("");
 
 let timer = null;
+let running = false;
 
-const upCount = computed(() => sites.value.filter((s) => s.state === "up").length);
+const upCount = computed(() => sites.value.filter((site) => site.state === "up").length);
 
-function hostOf(url) {
+function hostOf(value) {
   try {
-    return new URL(url).host;
+    return new URL(value).host;
   } catch {
-    return url;
+    return value;
   }
 }
 
-async function probe(s) {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 6000);
-  const start = performance.now();
+async function probe(site) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 6000);
+  const started = performance.now();
+
   try {
-    await fetch(s.url, { mode: "no-cors", signal: ctrl.signal, cache: "no-store" });
-    s.state = "up";
-    s.ms = Math.max(1, Math.round(performance.now() - start));
+    const response = await fetch(site.url, {
+      mode: "no-cors",
+      signal: controller.signal,
+      cache: "no-store",
+    });
+
+    // 同源或允许 CORS 的响应可以检查状态码；opaque 响应只能代表网络层请求完成。
+    if (response.type !== "opaque" && !response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    site.state = "up";
+    site.ms = Math.max(1, Math.round(performance.now() - started));
   } catch {
-    s.state = "down";
+    site.state = "down";
   } finally {
-    clearTimeout(t);
+    clearTimeout(timeout);
   }
 }
 
 async function runAll() {
-  sites.value.forEach((s) => (s.state = "checking"));
-  await Promise.all(sites.value.map((s) => probe(s)));
-  lastRun.value = new Date().toTimeString().slice(0, 5);
-  // 写缓存：重开面板 60 秒内可即时上屏
+  if (running || document.visibilityState === "hidden" || !sites.value.length) return;
+  running = true;
+
   try {
-    localStorage.setItem(
-      "site_monitor",
-      JSON.stringify({
-        ts: Date.now(),
-        lastRun: lastRun.value,
-        results: sites.value.map((s) => ({ url: s.url, state: s.state, ms: s.ms })),
-      })
-    );
-  } catch {
-    // 存储失败不影响展示
+    sites.value.forEach((site) => {
+      site.state = "checking";
+    });
+    await Promise.all(sites.value.map(probe));
+    lastRun.value = new Date().toTimeString().slice(0, 5);
+
+    try {
+      localStorage.setItem(
+        "site_monitor",
+        JSON.stringify({
+          ts: Date.now(),
+          lastRun: lastRun.value,
+          results: sites.value.map(({ url, state, ms }) => ({ url, state, ms })),
+        })
+      );
+    } catch {
+      // 缓存不可用不影响检测结果。
+    }
+  } finally {
+    running = false;
   }
 }
 
-onMounted(async () => {
+function onVisibilityChange() {
+  if (document.visibilityState === "visible") runAll();
+}
+
+onMounted(() => {
   if (!targets.length) return;
-  // 先用上次检测结果即时上屏（60 秒内有效），再后台刷新
+
   try {
     const cached = JSON.parse(localStorage.getItem("site_monitor") || "null");
-    if (cached && Date.now() - cached.ts < 60 * 1000) {
-      cached.results.forEach((r, i) => {
-        if (sites.value[i] && sites.value[i].url === r.url) {
-          sites.value[i].state = r.state;
-          sites.value[i].ms = r.ms;
+    if (cached && Date.now() - cached.ts < 60 * 1000 && Array.isArray(cached.results)) {
+      cached.results.forEach((result, index) => {
+        if (sites.value[index]?.url === result.url) {
+          sites.value[index].state = result.state;
+          sites.value[index].ms = result.ms;
         }
       });
-      lastRun.value = cached.lastRun;
+      lastRun.value = cached.lastRun || "";
     }
   } catch {
-    // 缓存解析失败则直接探测
+    // 缓存解析失败时直接执行检测。
   }
+
+  document.addEventListener("visibilitychange", onVisibilityChange);
   runAll();
-  timer = setInterval(runAll, 60 * 1000);
+  timer = setInterval(() => {
+    if (document.visibilityState === "visible") runAll();
+  }, 60 * 1000);
 });
 
-onUnmounted(() => clearInterval(timer));
+onUnmounted(() => {
+  clearInterval(timer);
+  document.removeEventListener("visibilitychange", onVisibilityChange);
+});
 </script>
 
 <style scoped>
