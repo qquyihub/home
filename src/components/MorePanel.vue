@@ -22,27 +22,37 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, nextTick } from "vue";
+import { computed, onMounted, onUnmounted, nextTick, defineAsyncComponent, h } from "vue";
 import { applyTilt } from "@/utils/tilt";
 import { siteConfig } from "@/config";
 import Icon from "@/components/Icon.vue";
-import NewsCard from "@/components/NewsCard.vue";
-import HotListCard from "@/components/HotListCard.vue";
-import MusicCard from "@/components/MusicCard.vue";
-import EpicCard from "@/components/EpicCard.vue";
-import HistoryCard from "@/components/HistoryCard.vue";
-import GithubCard from "@/components/GithubCard.vue";
-import SiteMonitorCard from "@/components/SiteMonitorCard.vue";
+
+// 探索面板卡片按需拆分：只为配置中实际启用的卡片请求独立模块。
+const CardLoading = {
+  render: () =>
+    h("div", {
+      class: "glass panel-card-loading",
+      "aria-hidden": "true",
+    }),
+};
+
+const lazyCard = (loader) =>
+  defineAsyncComponent({
+    loader,
+    loadingComponent: CardLoading,
+    delay: 100,
+    timeout: 15000,
+  });
 
 // 卡片清单由配置驱动（siteConfig.panelCards：顺序 = 排列，删项 = 隐藏）
 const cardMap = {
-  news: NewsCard,
-  hotlist: HotListCard,
-  music: MusicCard,
-  epic: EpicCard,
-  history: HistoryCard,
-  monitor: SiteMonitorCard,
-  github: GithubCard,
+  news: lazyCard(() => import("@/components/NewsCard.vue")),
+  hotlist: lazyCard(() => import("@/components/HotListCard.vue")),
+  music: lazyCard(() => import("@/components/MusicCard.vue")),
+  epic: lazyCard(() => import("@/components/EpicCard.vue")),
+  history: lazyCard(() => import("@/components/HistoryCard.vue")),
+  monitor: lazyCard(() => import("@/components/SiteMonitorCard.vue")),
+  github: lazyCard(() => import("@/components/GithubCard.vue")),
 };
 // 依赖配置的卡：对应配置为空时自动隐藏
 const needs = {
@@ -244,6 +254,36 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 .grid > .cell {
   min-height: 0;
   height: 100%;
+}
+
+/* 异步卡片加载占位：保持网格尺寸，避免面板内容加载时布局跳动。 */
+.panel-card-loading {
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  border: 1px solid var(--border);
+  background:
+    linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0.025) 20%,
+      rgba(255, 255, 255, 0.075) 38%,
+      rgba(255, 255, 255, 0.025) 56%
+    ),
+    rgba(12, 23, 42, 0.12);
+  background-size: 220% 100%, auto;
+  animation: card-loading-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes card-loading-shimmer {
+  to {
+    background-position: -220% 0, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-card-loading {
+    animation: none;
+  }
 }
 
 @media (max-width: 980px) {

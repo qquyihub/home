@@ -69,8 +69,12 @@ onMounted(() => {
     }
     const url = candidates[tried++];
     const img = new Image();
+    // 背景属于非首屏装饰资源，降低请求优先级，避免与 JS/CSS/字体竞争带宽。
+    img.fetchPriority = "low";
+    img.decoding = "async";
     img.onload = () => {
       custom.value = true;
+      // 探测与实际展示复用完全相同的 URL，让浏览器命中图片缓存，避免重复下载。
       bgSrcRef.value = url;
       // 把"实际展示的那张图"的地址挂到根变量，供二级面板复用。
       // ⚠️必须用 url（模板 :src 绑定的那个）而不是 img.src：探针请求带 r= 随机参数，
@@ -84,9 +88,9 @@ onMounted(() => {
       );
       window.dispatchEvent(new Event("bg-ready"));
     };
-    // 失败换下一个源（加随机参数绕开失败缓存）
+    // 失败时切换下一个源；成功后模板图片使用同一 URL，直接复用已下载资源。
     img.onerror = loadBg;
-    img.src = url + (url.includes("?") ? "&" : "?") + "r=" + Math.random().toString(36).slice(2, 6);
+    img.src = url;
   };
   loadBg();
   applyPalette();
