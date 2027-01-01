@@ -278,7 +278,7 @@ onUnmounted(() => clearTimeout(returnTimer));
 .right-col {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 26px;
 }
 
 .bento {
