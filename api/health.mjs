@@ -1,23 +1,29 @@
 /**
- * GET /api/health —— 自检：哪些音源装上了、各自的成绩与熔断状态
- * 等价于原项目首页的"自检"信息，方便在没有控制台的情况下排查。
+ * GET /api/health —— 查看当前健康检查函数实例加载到的音源状态。
+ * 注意：Vercel 的 /api/health 与 /api/url 是独立函数，状态和内存缓存不共享。
  */
-import { status } from '../lib/registry.mjs'
+import { status } from "../lib/registry.mjs";
 
 export async function GET() {
-  const s = await status()
+  const state = await status();
   return new Response(
     JSON.stringify(
       {
-        ok: s.hosts.some((h) => h.ready),
-        host: 'zlion-homepage',
-        build: process.env.VERCEL_GIT_COMMIT_SHA || 'dev',
-        region: process.env.VERCEL_REGION || 'local',
-        ...s,
+        ok: state.hosts.some((host) => host.ready),
+        host: "UyiHub Home",
+        build: process.env.VERCEL_GIT_COMMIT_SHA || "dev",
+        region: process.env.VERCEL_REGION || "local",
+        ...state,
       },
       null,
       2
     ),
-    { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } }
-  )
+    {
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    }
+  );
 }

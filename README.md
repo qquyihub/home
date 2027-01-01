@@ -1,6 +1,6 @@
-# zlion-homepage
+# UyiHub Home
 
-参考 [imsyy/home](https://github.com/imsyy/home) 风格编写的个人主页，使用 **Vue 3 + Vite** 构建，开箱即用，零配置部署到 Vercel。
+基于 Vue 3 + Vite 的个人主页与信息聚合门户，包含主页面、探索面板、Memos 动态、天气、站点连通性检测和可选音乐解析服务。
 
 ![主页效果：壁纸背景 + 毛玻璃卡片](./docs/preview.webp)
 
@@ -23,7 +23,7 @@
   - 音乐播放器（网易云歌单，多源自动切换 + 断链自愈 + 歌词同步，填歌单 ID 启用）
   - Epic 限免（两款游戏完整展示）
   - 程序员历史上的今天
-  - 站点监控（实时探测自己各站点的连通状态与响应耗时，访客视角）
+  - 网络连通性检测（浏览器直连探测并显示耗时；跨域站点无法读取 HTTP 状态码）
   - GitHub 数据卡（可选）
 - 页脚建站运行天数
 - 自定义圆点光标 + 移动/点击涟漪、卡片悬停 3D 倾斜 + 光泽动效（手感对齐 FluentPlayer 封面）
@@ -33,7 +33,7 @@
 
 ### 平台托管部署（推荐）
 
-参考 [Vercel 官方指南](https://vercel.com/docs/frameworks/frontend/vite) 将本项目部署至 Vercel、Netlify、Cloudflare Pages 等平台。主流平台自动部署，会根据环境自动选择适配器。
+前端静态页面可部署至 Vercel、Netlify、Cloudflare Pages 或 EdgeOne。仓库中的 `api/` 洛雪音乐解析后端使用 Node.js Serverless Functions，按当前实现仅适用于 Vercel；Cloudflare Pages / EdgeOne 的 `functions/` 目录只提供网易云搜索、专辑和歌曲信息代理，并不等同于 `/api/url` 音源解析服务。
 
 框架预设：`Vite`
 
@@ -45,7 +45,7 @@
 
 安装命令：`npm install`
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Zlion-Y/zlion-homepage&project-name=zlion-homepage&repository-name=zlion-homepage)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/qquyihub/home&project-name=uyihub-home&repository-name=home)
 
 > 想绑定自己的域名（如 `home.example.com`）：在 Vercel 项目设置 → **Domains** 中添加，按提示到域名 DNS 处加一条 CNAME 记录指向 `cname.vercel-dns.com` 即可。
 
@@ -53,11 +53,11 @@
 
 1. **克隆仓库：**
 
-   **先 [Fork](https://github.com/Zlion-Y/zlion-homepage/fork) 到自己仓库再克隆（推荐），记得先点 Star 再 Fork 哦！**
+   **建议先 Fork [qquyihub/home](https://github.com/qquyihub/home/fork) 到自己的账号，再克隆自己的仓库。**
 
    ```bash
-   git clone https://github.com/you-github-name/zlion-homepage.git
-   cd zlion-homepage
+   git clone https://github.com/你的用户名/home.git
+   cd home
    ```
 
 2. **安装依赖：**
@@ -119,7 +119,7 @@
 - 歌词同步滚动居中，点歌词行跳转进度
 - 可选启用**洛雪音源解析**（serverless 函数，见下），默认走公共 Meting
 
-#### 可选：洛雪音源解析（serverless，默认不启用）
+#### 可选：洛雪音源解析（Vercel Serverless，默认不启用）
 
 公共 Meting 接口对 VIP / 版权受限曲目拿不到可播放直链。本仓库自带一份 **serverless 版的洛雪音源解析**
 （`api/` + `lib/`，跟主页一起部署在 Vercel），把洛雪（LX Music）自定义音源脚本跑在函数里：
@@ -133,18 +133,16 @@
 **默认是关的**——`config.js` 里 `musicSource` 默认 `"meting"`，要启用改成 `"proxy"`：
 
 ```js
-musicSource: "meting",   // 默认：只走公共 Meting 接口
-// musicSource: "proxy", // 启用自带的 serverless 解析（下面两项才生效）
-musicQuality: "320k",    // 128k / 320k / flac / flac24bit
-musicProxy: "",          // 留空 = 只用同源解析；也可填别处的解析服务做并行兜底
-musicBuiltin: true,      // 是否请求同源的 /api/url
+musicSource: "meting", // 默认：只走公共 Meting 接口
+// musicSource: "proxy", // 启用自带的 Vercel Serverless 解析
+musicQuality: "320k",   // 128k / 320k / flac / flac24bit
 ```
 
-音源脚本放 [`sources/`](sources/README.md) 一起部署，或配 `SOURCE_URLS` 指向在线脚本（不用重新部署）。
-部署后打开 `https://你的域名/api/health` 能看到装上了哪些音源、各自的平台与失败原因。
+本地音源脚本放入 [`sources/`](sources/README.md)，部署时由根目录 `vercel.json` 的 `includeFiles` 打包。也可通过 `SOURCE_URLS` 从远端加载脚本，但脚本会在各 Serverless 实例冷启动时执行，更新不保证立即同步。
 
-> 说明：函数默认跑在香港（`hkg1`，离国内接口最近）。实测同一批音源与曲目，机房节点与国内出口的
-> 成功率基本一致；但这类"直链代理"本身在灰区，建议只自用、别公开分发。
+部署到 Vercel 后，访问 `https://你的域名/api/health` 可查看健康检查函数实例加载的音源状态。注意 `/api/health` 与 `/api/url` 是独立函数，实例状态和运行统计不共享。
+
+> 安全提醒：音源脚本会在服务端执行，只能使用自己审查并信任的脚本。Node.js `vm` 不是安全沙箱；不要把远程脚本地址当作安全隔离机制。
 
 ### 公告卡（Memos 动态）
 
@@ -174,7 +172,7 @@ Memos 端需注意两点：
 
 ### 站点监控卡
 
-`siteMonitors` 里列出你的站点，卡片会用访客浏览器直连探测（与访客能否打开一致），显示绿/红状态与响应耗时，每 60 秒自动刷新。无需任何第三方监控服务。
+`siteMonitors` 里列出你的站点，卡片每 60 秒从访客浏览器发起连通性探测并显示响应耗时。跨域目标采用 `no-cors` 请求，浏览器拿不到 HTTP 状态码，因此“可连接”只表示请求在网络层完成，不等于目标返回 HTTP 2xx 或业务健康。需要准确状态码时，应使用目标站点的健康检查 API 或受控服务端探针。
 
 ### 自定义背景
 
@@ -196,7 +194,7 @@ Memos 端需注意两点：
 
 ### 浏览器图标
 
-替换 `public/favicon.svg`（Z 字母徽章，可改成任何 SVG）。
+替换 `public/loge.webp` 或 `public/favicon.svg`，并在 `src/config.js` 的 `siteConfig.logo` 中设置主 Logo 路径。页面加载后会同步浏览器 favicon。
 
 ## 性能
 
@@ -241,3 +239,15 @@ zlion-homepage/
 
 ## 说明
 - 整体项目均为vibe coding实现，若侵犯了您的权益请联系我删除。
+
+
+## 项目检查
+
+本仓库使用 Node.js 内置测试运行器，无需额外测试依赖：
+
+```bash
+npm test
+npm run build
+```
+
+合并代码前建议两项都通过。Vercel 部署时，根目录 `vercel.json` 会将 `sources/**` 一并打包进 API 函数，避免运行时读取音源目录时报文件不存在。
