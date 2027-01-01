@@ -6,16 +6,16 @@
 }
 
 :root {
-  --bg: #070b16;
-  --glass: rgba(255, 255, 255, 0.06);
-  --glass-strong: rgba(255, 255, 255, 0.1);
-  --border: rgba(255, 255, 255, 0.12);
-  --border-bright: rgba(255, 255, 255, 0.22);
-  --text: #eef2ff;
-  --text-dim: rgba(238, 242, 255, 0.62);
-  --accent1: #818cf8;
-  --accent2: #22d3ee;
-  --radius: 20px;
+  --bg: #070b14;
+  --glass: rgba(12, 23, 42, 0.42);
+  --glass-strong: rgba(24, 42, 68, 0.62);
+  --border: rgba(191, 219, 254, 0.14);
+  --border-bright: rgba(191, 219, 254, 0.3);
+  --text: #f1f5ff;
+  --text-dim: rgba(226, 235, 250, 0.68);
+  --accent1: #91a4ff;
+  --accent2: #5de0f2;
+  --radius: 22px;
   /* 玻璃卡渐变描边：左上亮 → 中段淡 → 右下微亮 */
   --glass-border-grad: linear-gradient(
     135deg,
@@ -117,7 +117,7 @@ img {
     rgba(255, 255, 255, 0.28) 0%,
     transparent 50%
   );
-  mix-blend-mode: overlay;
+  /* 普通透明径向高光，不使用整层混合模式，避免增加 GPU 合成成本。 */
   opacity: 0;
   transition: opacity 240ms ease-out;
   pointer-events: none;
@@ -339,5 +339,425 @@ body.custom-cursor * {
 @media (prefers-reduced-motion: reduce) {
   .fx-tip {
     display: none;
+  }
+}
+
+
+/* ============================================================
+ * UyiHub Home · Visual Refinement
+ * 方向：深海蓝 / 冷色玻璃 / 克制高光 / 更清晰的层级
+ * 仅增强展示，不覆盖组件的数据与交互逻辑。
+ * ============================================================ */
+
+:root {
+  --surface-glow: rgba(115, 151, 255, 0.14);
+  --surface-line: rgba(210, 229, 255, 0.12);
+  --shadow-soft: 0 18px 54px rgba(0, 5, 18, 0.34);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::selection {
+  color: #08111f;
+  background: rgba(137, 190, 255, 0.82);
+}
+
+body {
+  letter-spacing: 0.005em;
+}
+
+button,
+a {
+  outline: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid rgba(113, 195, 255, 0.92);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+/* 玻璃层：加入柔和顶部冷光和更明确的边界，保持原有 backdrop-filter。 */
+.glass {
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.105),
+    inset 0 -1px 0 rgba(98, 153, 220, 0.055),
+    0 3px 10px rgba(0, 5, 18, 0.18),
+    0 18px 48px rgba(0, 5, 18, 0.3);
+  transition:
+    background 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.32s ease,
+    transform 0.45s var(--ease-out);
+}
+
+.glass::before {
+  background:
+    radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(177, 211, 255, 0.17),
+      transparent 62%
+    );
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.glass:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(98, 153, 220, 0.08),
+    0 4px 14px rgba(0, 5, 18, 0.2),
+    0 22px 58px rgba(0, 5, 18, 0.37);
+}
+
+/* 主背景叠加暗角与顶部蓝色氛围光，提升前景卡片可读性。 */
+.bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(83, 133, 219, 0.17), transparent 54%),
+    linear-gradient(180deg, rgba(3, 8, 20, 0.12), rgba(3, 8, 20, 0.28));
+}
+
+.bg .grain {
+  z-index: 2;
+  opacity: 0.032;
+}
+
+/* 品牌区：轻微拉开标志与标题的距离，避免标题像普通文本一样贴在图标旁。 */
+.logo-row {
+  gap: 18px;
+  min-height: 68px;
+  padding: 2px 2px 4px;
+  transition: filter 0.25s ease;
+}
+
+.logo-row:hover {
+  filter: drop-shadow(0 5px 22px rgba(104, 151, 255, 0.18));
+}
+
+.site-name {
+  letter-spacing: 0.2px;
+  text-shadow: 0 8px 30px rgba(80, 125, 230, 0.12);
+}
+
+/* 欢迎卡：强化标题，打字机文字保持清晰。 */
+.greet {
+  min-height: 190px;
+  padding: 30px 30px;
+  background-image:
+    radial-gradient(120% 110% at 0% 0%, rgba(114, 151, 255, 0.12), transparent 62%),
+    linear-gradient(var(--glass-tint, var(--glass)), var(--glass-tint, var(--glass))),
+    var(--glass-border-grad);
+  background-origin: padding-box, padding-box, border-box;
+  background-clip: padding-box, padding-box, border-box;
+}
+
+.greet .hello {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #a9bcff;
+  letter-spacing: 0.12em;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+}
+
+.greet .hello::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent2);
+  box-shadow: 0 0 12px rgba(93, 224, 242, 0.7);
+}
+
+.greet h2 {
+  font-size: clamp(1.48rem, 2.1vw, 1.78rem);
+  letter-spacing: 0.015em;
+  line-height: 1.35;
+}
+
+.greet .desc {
+  color: rgba(234, 242, 255, 0.76);
+}
+
+/* 时钟卡：数字更醒目，日期作为次级信息。 */
+.clock .date {
+  color: #b8c8ed;
+  letter-spacing: 0.04em;
+}
+
+.clock .time {
+  font-size: clamp(2.05rem, 3.15vw, 2.8rem);
+  letter-spacing: 0.055em;
+  text-shadow: 0 5px 24px rgba(95, 155, 255, 0.14);
+}
+
+.clock .lunar {
+  color: rgba(226, 235, 250, 0.54);
+}
+
+/* 一言卡：提高行距和文字权重，增强它作为独立内容卡的氛围。 */
+.hito {
+  gap: 14px;
+  background-image:
+    radial-gradient(120% 110% at 100% 0%, rgba(93, 178, 242, 0.1), transparent 66%),
+    linear-gradient(var(--glass-tint, var(--glass)), var(--glass-tint, var(--glass))),
+    var(--glass-border-grad);
+  background-origin: padding-box, padding-box, border-box;
+  background-clip: padding-box, padding-box, border-box;
+}
+
+.hito .text {
+  font-size: 1.04rem;
+  line-height: 1.82;
+  letter-spacing: 0.015em;
+}
+
+.hito .from {
+  color: rgba(180, 205, 244, 0.72);
+}
+
+/* 公告：每条动态以独立轻卡片呈现，减少文字堆叠。 */
+.announce {
+  padding: 22px 24px 18px;
+}
+
+.announce .memo {
+  border: 1px solid transparent;
+  background: rgba(5, 14, 29, 0.12);
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s var(--ease-out);
+}
+
+.announce .memo:hover {
+  border-color: rgba(174, 207, 255, 0.12);
+  background: rgba(125, 166, 230, 0.085);
+}
+
+.announce .memo-meta {
+  color: #9db6ff;
+  letter-spacing: 0.015em;
+}
+
+.announce .memo-text {
+  color: rgba(231, 239, 253, 0.72);
+}
+
+.announce .more {
+  color: #a9bbf5;
+}
+
+.announce .more:hover {
+  color: #f4f8ff;
+}
+
+/* 网站列表：图标采用更轻的蓝青渐变，卡片之间增加稳定的间距。 */
+.sites .head {
+  margin-bottom: 14px;
+  color: rgba(211, 225, 249, 0.82);
+  letter-spacing: 0.035em;
+}
+
+.sites .grid {
+  gap: 14px;
+}
+
+.site-card {
+  min-height: 76px;
+  padding: 14px 16px;
+  background:
+    linear-gradient(rgba(12, 24, 44, 0.34), rgba(12, 24, 44, 0.34)) padding-box,
+    var(--glass-border-grad) border-box;
+}
+
+.site-card:hover {
+  --glass-tint: rgba(28, 48, 77, 0.72);
+  border-color: rgba(160, 202, 255, 0.32);
+}
+
+.site-card .icon {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(178, 207, 255, 0.13);
+  background: linear-gradient(145deg, rgba(130, 164, 255, 0.2), rgba(73, 193, 219, 0.09));
+  color: #c4d5ff;
+}
+
+.site-card:hover .icon {
+  color: #83e7f4;
+  border-color: rgba(120, 215, 240, 0.28);
+}
+
+.site-card .name {
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
+}
+
+.site-card .desc {
+  color: rgba(216, 228, 247, 0.58);
+}
+
+/* 天气长卡：左右信息层次更明确。 */
+.weather {
+  background-image:
+    radial-gradient(110% 130% at 0% 0%, rgba(78, 143, 219, 0.11), transparent 58%),
+    linear-gradient(var(--glass-tint, var(--glass)), var(--glass-tint, var(--glass))),
+    var(--glass-border-grad);
+  background-origin: padding-box, padding-box, border-box;
+  background-clip: padding-box, padding-box, border-box;
+}
+
+.weather .temp {
+  font-size: 2rem;
+  letter-spacing: -0.025em;
+}
+
+.weather .meta {
+  color: rgba(231, 239, 253, 0.82);
+}
+
+.weather .meta.dim {
+  color: rgba(216, 228, 247, 0.56);
+}
+
+/* 探索面板：顶栏、返回按钮与卡片网格统一。 */
+.more .inner {
+  max-width: 1320px;
+  padding: 22px 28px 26px;
+}
+
+.more .top {
+  margin-bottom: 22px;
+}
+
+.more .top h2 {
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  color: #eaf2ff;
+}
+
+.more .back {
+  border-color: rgba(177, 205, 255, 0.14);
+  background:
+    linear-gradient(rgba(15, 28, 49, 0.56), rgba(15, 28, 49, 0.56)) padding-box,
+    var(--glass-border-grad) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 24px rgba(0, 5, 18, 0.2);
+}
+
+.more .back:hover {
+  --glass-tint: rgba(37, 61, 96, 0.68);
+  color: #fff;
+  border-color: rgba(157, 203, 255, 0.34);
+}
+
+.more .grid {
+  gap: 18px;
+}
+
+/* 卡片标题统一为柔和冷白，不与正文争夺注意力。 */
+.more .head-left,
+.more .head .head-left {
+  color: rgba(224, 235, 252, 0.78);
+  letter-spacing: 0.02em;
+}
+
+/* 列表 hover 使用淡蓝底，不用强烈色块。 */
+.more .list a:hover,
+.more .history .list li:hover,
+.more .playlist-container .pl-item:hover {
+  background: rgba(125, 171, 238, 0.09);
+}
+
+/* 滚动条更细、更柔和，保留可发现性。 */
+.more * {
+  scrollbar-color: rgba(173, 199, 238, 0.24) transparent;
+}
+
+/* 响应式细节：手机端降低阴影和模糊半径，控制 GPU 开销。 */
+@media (max-width: 980px) {
+  .greet {
+    min-height: 0;
+    padding: 44px 24px 40px;
+  }
+
+  .clock .time {
+    font-size: clamp(2.2rem, 9vw, 3rem);
+  }
+
+  .sites .grid {
+    gap: 10px;
+  }
+
+  .site-card {
+    min-height: 70px;
+    padding: 12px;
+  }
+
+  .more .inner {
+    padding: 18px 16px 32px;
+  }
+
+  .more .grid {
+    gap: 14px;
+  }
+
+  .glass {
+    backdrop-filter: blur(11px) saturate(1.28);
+    -webkit-backdrop-filter: blur(11px) saturate(1.28);
+  }
+}
+
+@media (max-width: 520px) {
+  :root {
+    --radius: 18px;
+  }
+
+  .greet h2 {
+    font-size: 1.36rem;
+  }
+
+  .announce {
+    padding: 18px 16px 14px;
+  }
+
+  .site-card .icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+
+  .more .top {
+    gap: 10px;
+  }
+
+  .more .top h2 {
+    font-size: 1.08rem;
+  }
+
+  .more .back {
+    padding: 9px 13px;
+  }
+}
+
+/* 低动态偏好：同时关闭全站过渡与呼吸效果。 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
